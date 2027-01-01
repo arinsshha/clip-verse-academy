@@ -5,9 +5,9 @@ import { createPortal } from 'react-dom';
 import { Play, Volume2, X } from 'lucide-react';
 
 const videos = [
-  { src: '/examples/in-this-town.mp4', title: 'Animated stories', subtitle: 'Hook · Story · Twist', label: 'In This Town animated video' },
-  { src: '/examples/in-this-town-frown.mp4', title: 'Short-form storytelling', subtitle: 'Character · Setup · Surprise', label: 'In This Town Frown animated video' },
-  { src: '/examples/in-this-town-home.mp4', title: 'Suspense stories', subtitle: 'Dark visuals · Voiceover · Twist', label: "In This Town Never Say I'm Home animated video" },
+  { src: '/examples/in-this-town-optimized.mp4', poster: '/examples/in-this-town-poster.jpg', title: 'Animated stories', subtitle: 'Hook · Story · Twist', label: 'In This Town animated video' },
+  { src: '/examples/in-this-town-frown-optimized.mp4', poster: '/examples/in-this-town-frown-poster.jpg', title: 'Short-form storytelling', subtitle: 'Character · Setup · Surprise', label: 'In This Town Frown animated video' },
+  { src: '/examples/in-this-town-home-optimized.mp4', poster: '/examples/in-this-town-home-poster.jpg', title: 'Suspense stories', subtitle: 'Dark visuals · Voiceover · Twist', label: "In This Town Never Say I'm Home animated video" },
 ];
 
 export function ExampleVideos() {
@@ -17,6 +17,8 @@ export function ExampleVideos() {
   const modalVideoRef = useRef<HTMLVideoElement>(null);
   const previewVideos = useRef(new Map<string, HTMLVideoElement>());
   const visiblePreviewVideos = useRef(new Set<HTMLVideoElement>());
+  const activeVideoRef = useRef(false);
+  activeVideoRef.current = Boolean(activeVideo);
 
   useEffect(() => {
     setMounted(true);
@@ -25,9 +27,22 @@ export function ExampleVideos() {
   useEffect(() => {
     const videosToObserve = Array.from(previewVideos.current.values());
     const visibleVideos = visiblePreviewVideos.current;
-    const observer = new IntersectionObserver((entries) => {
+    const sourceObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) {
+          if (!video.src && video.dataset.src) video.src = video.dataset.src;
+          sourceObserver.unobserve(video);
+        }
+      });
+    }, { rootMargin: '400px 0px' });
+    const playbackObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (activeVideoRef.current) {
+          video.pause();
+          return;
+        }
         if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
           visibleVideos.add(video);
           void video.play().catch(() => {});
@@ -39,9 +54,13 @@ export function ExampleVideos() {
       });
     }, { threshold: 0.35 });
 
-    videosToObserve.forEach((video) => observer.observe(video));
+    videosToObserve.forEach((video) => {
+      sourceObserver.observe(video);
+      playbackObserver.observe(video);
+    });
     return () => {
-      observer.disconnect();
+      sourceObserver.disconnect();
+      playbackObserver.disconnect();
       visibleVideos.clear();
       videosToObserve.forEach((video) => video.pause());
     };
@@ -73,11 +92,11 @@ export function ExampleVideos() {
     if (!player) return;
 
     setPlaybackBlocked(false);
-    player.pause();
     player.defaultMuted = false;
     player.removeAttribute('muted');
     player.muted = false;
     player.volume = 1;
+    player.poster = video.poster;
     player.src = video.src;
     const playback = player.play();
     setActiveVideo(video);
@@ -107,11 +126,12 @@ export function ExampleVideos() {
                   if (element) previewVideos.current.set(video.src, element);
                   else previewVideos.current.delete(video.src);
                 }}
-                src={video.src}
+                data-src={video.src}
+                poster={video.poster}
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
                 aria-label={video.label}
               />
               <button
@@ -154,7 +174,7 @@ export function ExampleVideos() {
               controls={Boolean(activeVideo)}
               loop={Boolean(activeVideo)}
               playsInline
-              preload={activeVideo ? 'auto' : 'none'}
+              preload="none"
               muted={false}
               onPlay={() => setPlaybackBlocked(false)}
               onError={() => setPlaybackBlocked(true)}
