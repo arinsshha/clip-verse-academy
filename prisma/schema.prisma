@@ -1,0 +1,62 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum AssetType {
+  ZIP
+  PDF
+  VIDEO
+  OTHER
+}
+
+model Purchase {
+  id              String         @id @default(cuid())
+  checkoutKey     String         @unique
+  referenceId     String         @unique
+  productSlug     String
+  amountPaise     Int
+  currency        String         @default("INR")
+  status          PurchaseStatus @default(PENDING)
+  paymentLinkId   String?        @unique
+  paymentLinkUrl  String?
+  paymentId       String?        @unique
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  paidAt          DateTime?
+
+  @@index([status, createdAt])
+}
+
+model ProductAsset {
+  id          String    @id @default(cuid())
+  productSlug String
+  name        String
+  storageKey  String    @unique
+  mimeType    String?
+  sizeBytes   BigInt?
+  type        AssetType @default(OTHER)
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([productSlug, isPublished, createdAt])
+}
+
+model ProcessedWebhook {
+  eventId    String   @id
+  eventType  String
+  receivedAt DateTime @default(now())
+}
