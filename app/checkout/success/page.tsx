@@ -46,7 +46,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
 
       {downloadAvailable ? <>
         <p className="hero-lead">Your payment is verified. Your package file is ready to download.</p>
-        <a className="button button-primary" href={`/api/downloads/skills?token=${encodeURIComponent(token ?? '')}`}><Download size={17}/> Download The Skills — 8 Niches</a>
+        <a className="button button-primary" href={`/api/downloads/skills?token=${encodeURIComponent(token ?? '')}`}><Download size={17}/> Download The Skills Pack</a>
       </> : purchaseVerified ? <>
         <p className="auth-error" role="status">Your payment is confirmed, but the package file is not published right now. Please contact support.</p>
       </> : pending ? <>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { PriceTag } from '@/components/price-tag';
 import { getStoreProduct } from '@/lib/store-products';
 import { formatINR } from '@/lib/utils';
 import { isPaymentLinkCheckoutConfigured } from '@/lib/razorpay';
@@ -37,7 +38,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
           <span className="eyebrow">YOUR PRODUCT</span>
           <h2>{product.name}</h2>
           {product.description && <p>{product.description}</p>}
-          <div className="detail-price">{formatINR(product.price)} <small>listed price</small></div>
+          <div className="detail-price">{slug === 'skills' ? <PriceTag/> : formatINR(product.price)}</div>
         </div>
         {slug === 'skills'
           ? <CheckoutClient productSlug={slug} configured={checkoutConfigured} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Menu, Play, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { PriceTag } from '@/components/price-tag';
 
 const navigationLinks = [
   { label: 'Examples', href: '#examples' },
@@ -43,7 +44,7 @@ export function MobileNavigation() {
       </nav>
       <div className="mobile-nav-actions">
         <Link className="button button-primary" href="#pricing" onClick={() => setIsOpen(false)}>
-          Browse products — from ₹199 <ArrowRight size={17} />
+          Browse products — from <PriceTag compact/> <ArrowRight size={17} />
         </Link>
         <Link className="button button-ghost" href="#examples" onClick={() => setIsOpen(false)}>
           <Play size={14} fill="currentColor" /> Watch preview

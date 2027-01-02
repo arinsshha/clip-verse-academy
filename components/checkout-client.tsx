@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { COURSE_PRICING } from '@/lib/pricing';
+import { formatINR } from '@/lib/utils';
 
 export default function CheckoutClient({
   productSlug,
@@ -47,7 +49,7 @@ export default function CheckoutClient({
 
   return <>
     <button className="button button-primary" disabled={busy} onClick={() => void beginCheckout()}>
-      {busy ? 'Preparing secure payment…' : 'Pay ₹199 securely'}
+      {busy ? 'Preparing secure payment…' : `Pay ${formatINR(COURSE_PRICING.currentPrice)} securely`}
     </button>
     {error && <p className="auth-error" role="alert">{error}</p>}
   </>;

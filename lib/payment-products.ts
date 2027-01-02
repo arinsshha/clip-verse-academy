@@ -1,5 +1,7 @@
+import { COURSE_PRICING } from '@/lib/pricing';
+
 export const downloadableProduct = {
   slug: 'skills',
-  name: 'The Skills — 8 Niches',
-  amountPaise: 19_900,
+  name: 'The Skills Pack',
+  amountPaise: COURSE_PRICING.currentPrice * 100,
 } as const;

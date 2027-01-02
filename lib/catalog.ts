@@ -1,5 +1,7 @@
+import { COURSE_PRICING } from '@/lib/pricing';
+
 export const products = [
-  { slug: 'skills', name: 'The Skills — 8 Niches', label: 'LEARN THE SKILLS', description: 'Learn to create animated videos across eight popular content niches.', price: 199, type: 'COURSE' as const, featured: false, bullets: ['8 video niches explained', 'Step-by-step creation workflow', 'Ideas, hooks and editing guidance'] },
+  { slug: 'skills', name: 'The Skills Pack', label: 'LEARN THE SKILLS', description: 'Learn to create animated videos across eight popular content niches.', price: COURSE_PRICING.currentPrice, type: 'COURSE' as const, featured: false, bullets: ['8 video niches explained', 'Step-by-step creation workflow', 'Ideas, hooks and editing guidance'] },
   { slug: 'video-library', name: 'Video Library — 8 Categories', label: 'READY-TO-POST LIBRARY', description: 'A ZIP library of 1,000–3,000 ready-to-post videos across eight categories.', price: 499, type: 'DIGITAL_DOWNLOAD' as const, featured: false, bullets: ['8 organised video categories', 'Ready-to-post content collection', 'Download access after purchase'] },
   { slug: 'bundle', name: 'The Complete Bundle', label: 'BEST VALUE', description: 'Get both the skills and the video library together.', price: 599, type: 'BUNDLE' as const, featured: true, bullets: ['Everything in The Skills', 'Everything in the Video Library', 'One simple purchase'] },
 ];

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Play, Volume2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Volume2, X } from 'lucide-react';
 
 const videos = [
   { src: '/examples/in-this-town-optimized.mp4', poster: '/examples/in-this-town-poster.jpg', title: 'Animated stories', subtitle: 'Hook · Story · Twist', label: 'In This Town animated video' },
@@ -10,11 +10,12 @@ const videos = [
   { src: '/examples/in-this-town-home-optimized.mp4', poster: '/examples/in-this-town-home-poster.jpg', title: 'Suspense stories', subtitle: 'Dark visuals · Voiceover · Twist', label: "In This Town Never Say I'm Home animated video" },
 ];
 
-export function ExampleVideos() {
+export function ExampleVideos({ layout = 'grid' }: { layout?: 'grid' | 'carousel' }) {
   const [activeVideo, setActiveVideo] = useState<(typeof videos)[number] | null>(null);
   const [mounted, setMounted] = useState(false);
   const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const previewVideos = useRef(new Map<string, HTMLVideoElement>());
   const visiblePreviewVideos = useRef(new Set<HTMLVideoElement>());
   const activeVideoRef = useRef(false);
@@ -115,9 +116,28 @@ export function ExampleVideos() {
     });
   }
 
+  function scrollCarousel(direction: -1 | 1) {
+    const carousel = carouselRef.current;
+    const slide = carousel?.querySelector<HTMLElement>('.example-video');
+    if (!carousel || !slide) return;
+
+    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 0;
+    carousel.scrollBy({
+      left: direction * (slide.getBoundingClientRect().width + gap),
+      behavior: 'smooth',
+    });
+  }
+
   return (
     <>
-      <div className="example-grid">
+      <div
+        className={`example-grid${layout === 'carousel' ? ' example-carousel' : ''}`}
+        ref={carouselRef}
+        role={layout === 'carousel' ? 'region' : undefined}
+        aria-label={layout === 'carousel' ? 'Example videos' : undefined}
+        aria-roledescription={layout === 'carousel' ? 'carousel' : undefined}
+        tabIndex={layout === 'carousel' ? 0 : undefined}
+      >
         {videos.map((video) => (
           <article className="example-video" key={video.src}>
             <div className="example-video-frame">
@@ -150,6 +170,16 @@ export function ExampleVideos() {
           </article>
         ))}
       </div>
+      {layout === 'carousel' && (
+        <div className="example-carousel-controls">
+          <button type="button" aria-label="Previous video" onClick={() => scrollCarousel(-1)}>
+            <ChevronLeft size={18}/>
+          </button>
+          <button type="button" aria-label="Next video" onClick={() => scrollCarousel(1)}>
+            <ChevronRight size={18}/>
+          </button>
+        </div>
+      )}
       {mounted && createPortal(
         <div
           className="example-modal-backdrop"
